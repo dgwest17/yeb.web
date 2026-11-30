@@ -23,6 +23,11 @@
 .pp-tri { display: grid; gap: 7px; }
 .pp-tri-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; }
 .pp-tri-row span { font: 600 14.5px/1.2 Inter, sans-serif; }
+.pp-tri-down { margin-top: 18px; padding: 4px; border-radius: 16px; }
+.pp-tri-down.open { padding: 4px 10px 10px; }
+.pp-tri-down .pp-tri-row.pp-down-head { background: transparent !important; border: 0 !important; padding: 6px 6px; }
+.pp-down-q { font: 700 14.5px/1.25 Inter, sans-serif; margin: 0; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
+.pp-down-chev { font-size: 11px; opacity: .8; margin-left: 4px; }
 .pp-seg { display: inline-flex; border-radius: 999px; overflow: hidden; }
 .pp-seg button { cursor: pointer; border: 0; padding: 7px 10px; font: 700 12px/1 Inter, sans-serif; background: transparent; position: relative; overflow: hidden; }
 .pp-field { display: block; width: 100%; padding: 13px 14px; border-radius: 12px; font: 500 16px/1.3 Inter, sans-serif; margin-bottom: 9px; }
@@ -79,6 +84,15 @@
 .pp-surf .pp-opt.on { background: linear-gradient(135deg, rgba(94,234,212,.28), rgba(14,116,144,.5)); border-color: #5eead4; box-shadow: 0 0 0 1px rgba(94,234,212,.4) inset, 0 8px 24px -10px rgba(45,212,191,.7); }
 .pp-surf .pp-tri-row { background: rgba(255,255,255,.05); border: 1px solid rgba(148,197,205,.18); }
 .pp-surf .pp-seg { border: 1px solid rgba(148,197,205,.35); }
+/* Usage going down: sunset orange, under the energy changes (same as the lumaria Warm Up). */
+.pp-surf .pp-tri-down { background: linear-gradient(180deg, rgba(255,122,69,.16), rgba(194,65,12,.10)); border: 1px solid rgba(255,122,69,.5); }
+.pp-surf .pp-down-q { color: #ffb38a; }
+.pp-surf .pp-tri-down .pp-tri-row { background: rgba(255,122,69,.08); border-color: rgba(255,122,69,.3); }
+.pp-surf .pp-tri-down .pp-seg { border-color: rgba(255,122,69,.5); }
+.pp-surf .pp-tri-down .pp-seg button { color: #ffd9c2; }
+.pp-surf .pp-tri-down .pp-seg button.on { color: #2a0f08; background: #ffb38a; }
+.pp-surf .pp-tri-down .pp-seg button.on.no { color: #ffd9c2; background: rgba(255,122,69,.25); }
+.pp-surf .pp-tri-down .pp-seg button.on.yes { color: #2a0f08; background: linear-gradient(90deg, #ff7a45, #ffb347); }
 .pp-surf .pp-seg button { color: rgba(232,246,244,.75); }
 .pp-surf .pp-seg button.on { color: #062c3a; background: #5eead4; }
 .pp-surf .pp-seg button.on.yes { background: linear-gradient(90deg, #fde68a, #fbbf24); }
@@ -124,6 +138,14 @@
 .pp-ship .pp-opt.on { background: #17222C; color: #F0C763; border-color: #17222C; box-shadow: 0 8px 20px -10px rgba(23,34,44,.6); }
 .pp-ship .pp-tri-row { background: rgba(255,255,255,.7); border: 1px solid #E3DAC8; }
 .pp-ship .pp-seg { border: 1px solid #D8D5CB; background: #fff; }
+.pp-ship .pp-tri-down { background: #FDEFE4; border: 1px solid #F3C3A2; }
+.pp-ship .pp-down-q { color: #C2511F; }
+.pp-ship .pp-tri-down .pp-tri-row { background: rgba(255,255,255,.8); border-color: #F3C3A2; }
+.pp-ship .pp-tri-down .pp-seg { border-color: #F3C3A2; }
+.pp-ship .pp-tri-down .pp-seg button { color: #C2511F; }
+.pp-ship .pp-tri-down .pp-seg button.on { color: #fff; background: #F59A4A; }
+.pp-ship .pp-tri-down .pp-seg button.on.no { color: #5A2208; background: #FBD9C2; }
+.pp-ship .pp-tri-down .pp-seg button.on.yes { color: #fff; background: #E8622C; }
 .pp-ship .pp-seg button { color: #5E7285; }
 .pp-ship .pp-seg button.on { color: #F0C763; background: #17222C; }
 .pp-ship .pp-seg button.on.yes { color: #17222C; background: #F0C763; }

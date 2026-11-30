@@ -26,10 +26,17 @@
     ['heatpump', 'Heat pump'], ['dryer', 'Electric dryer'], ['range', 'Electric range / stove'],
     ['waterheater', 'Electric water heater'], ['addition', 'Home addition or ADU']
   ];
+  /** Under the energy changes, in sunset orange: what could take usage DOWN (Nov 2026; same as the lumaria Warm Up). Saved as 'decreases'. */
+  var DECREASES = [
+    ['ev_gone', 'Getting rid of an EV'], ['moving_out', 'Someone moving out'], ['to_gas', 'Switching an appliance back to gas'],
+    ['hottub_gone', 'Getting rid of a hot tub or spa'], ['pool_gone', 'Pool pump off or pool removed'],
+    ['efficiency', 'Energy-saving upgrades (LEDs, insulation, new fridge)'], ['other_down', 'Something else']
+  ];
+  var DOWN = { id: 'decreases', q: 'Anything coming that lowers your usage?', items: DECREASES };
   var Q = {
     solar: [
       { id: 'bill', type: 'bill', q: 'About how much is your electric bill?', help: 'A typical month. Snap a photo of a bill too if you have one handy — optional.' },
-      { id: 'changes', type: 'tri', q: 'Anything coming that adds to your usage?', help: 'Everything starts at No — tap Possibly or 100% yes.', items: CHANGES },
+      { id: 'changes', type: 'tri', q: 'Anything coming that adds to your usage?', help: 'Everything starts at No — tap Possibly or 100% yes.', items: CHANGES, down: DOWN },
       { id: 'roof_age', type: 'one', q: 'How old is your roof?', opts: ['Under 5 years', '5–10 years', '10–15 years', '15–20 years', '20+ years', 'Not sure'] },
       { id: 'stay', type: 'one', q: 'How long do you plan to live in this home?', opts: ['Under 3 years', '3–7 years', '7–15 years', '15+ years / forever', 'Not sure yet'] },
       { id: 'timeline', type: 'one', q: 'How soon would you like it installed?', opts: ['ASAP', 'In a couple of weeks', 'In a couple of months', 'Within 6 months', 'Within a year', 'In the next few years'] },
@@ -54,13 +61,13 @@
       { id: 'monitoring', type: 'one', q: 'Which monitoring app do you use?', help: 'Just the name — never a password.', opts: ['Enphase Enlighten', 'Tesla app', 'mySolarEdge', 'SunPower / SunStrong', 'Sunnova / SunStrong', 'Sunrun', 'Generac', 'Other', 'None / don\'t know'] },
       { id: 'bugging', type: 'many', q: 'What\'s bugging you?', other: true,
         opts: ['True-up was too high', 'Bill is still high', 'Production seems low', 'Error light or alert', 'Roof leak', 'Installer is gone / unresponsive', 'Warranty question', 'Thinking about a battery', 'Selling the home', 'Nothing — just a check-up'] },
-      { id: 'changes', type: 'tri', q: 'Anything coming that adds to your usage?', help: 'Everything starts at No — tap Possibly or 100% yes.', items: CHANGES },
+      { id: 'changes', type: 'tri', q: 'Anything coming that adds to your usage?', help: 'Everything starts at No — tap Possibly or 100% yes.', items: CHANGES, down: DOWN },
       { id: 'interested', type: 'many', q: 'What are you interested in?', opts: ['A battery', 'More panels', 'Lowering my bill', 'Fixing a problem', 'Selling-home help', 'Just answers'] },
       { id: 'questions', type: 'text', q: 'Any questions for David?', optional: true }
     ]
   };
 
-  var css = (function () { var done = false; return function () { if (done) return; done = true; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/prep.css'; document.head.appendChild(l); }; })();
+  var css = (function () { var done = false; return function () { if (done) return; done = true; var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/prep.css?v=20261129'; document.head.appendChild(l); }; })();
   var el = function (tag, attrs, kids) {
     var n = document.createElement(tag);
     for (var k in attrs || {}) { var v = attrs[k]; if (v == null || v === false) continue; if (k === 'class') n.className = v; else if (k === 'html') n.innerHTML = v; else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v); }
@@ -189,7 +196,41 @@
           });
           t.appendChild(el('div', { class: 'pp-tri-row' }, [el('span', {}, it[1]), seg]));
         });
-        box.appendChild(t); return function () { return true; };
+        box.appendChild(t);
+        // LOWERS YOUR USAGE: an accordion — No until they tap Yes (or the question), then the full list. No clears it.
+        if (s.down) {
+          var dwrap = el('div', {});
+          box.appendChild(dwrap);
+          var drawDown = function () {
+            var dm = a[s.down.id] || {};
+            var open = !!dm._open || s.down.items.some(function (it) { return dm[it[0]] && dm[it[0]] !== 'no'; });
+            var openIt = function (e) { if (e) ripple(e, e.currentTarget); a[s.down.id] = Object.assign({}, a[s.down.id] || {}, { _open: true }); keep(); drawDown(); };
+            var close = function (e) { if (e) ripple(e, e.currentTarget); a[s.down.id] = {}; keep(); drawDown(); };
+            dwrap.innerHTML = '';
+            var d = el('div', { class: 'pp-tri pp-tri-down' + (open ? ' open' : '') });
+            var seg0 = el('div', { class: 'pp-seg' }, [
+              el('button', { type: 'button', class: 'no' + (open ? '' : ' on'), onclick: close }, 'No'),
+              el('button', { type: 'button', class: 'yes' + (open ? ' on' : ''), onclick: openIt }, 'Yes')
+            ]);
+            d.appendChild(el('div', { class: 'pp-tri-row pp-down-head' }, [
+              el('button', { type: 'button', class: 'pp-down-q', 'aria-expanded': open ? 'true' : 'false', onclick: open ? close : openIt }, [s.down.q + ' ', el('span', { class: 'pp-down-chev', 'aria-hidden': 'true' }, open ? '\u25B4' : '\u25BE')]),
+              seg0
+            ]));
+            if (open) {
+              s.down.items.forEach(function (it) {
+                var seg = el('div', { class: 'pp-seg' });
+                [['no', 'No'], ['maybe', 'Possibly'], ['yes', '100% yes']].forEach(function (v) {
+                  var bb = el('button', { type: 'button', class: (dm[it[0]] || 'no') === v[0] ? 'on ' + v[0] : v[0], onclick: function (e) { ripple(e, bb); a[s.down.id] = a[s.down.id] || {}; a[s.down.id][it[0]] = v[0]; seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); bb.classList.add('on'); keep(); } }, v[1]);
+                  seg.appendChild(bb);
+                });
+                d.appendChild(el('div', { class: 'pp-tri-row' }, [el('span', {}, it[1]), seg]));
+              });
+            }
+            dwrap.appendChild(d);
+          };
+          drawDown();
+        }
+        return function () { return true; };
       }
       if (s.type === 'bill') {
         var v = a.bill || 250;
@@ -268,8 +309,12 @@
       Q[st.path].forEach(function (s) {
         var v = a[s.id], txt = '';
         if (s.type === 'bill' && v) txt = '$' + v + '/month' + (st.bill ? ' (bill photo attached)' : '');
-        else if (s.type === 'tri' && v) { var yes = [], maybe = []; s.items.forEach(function (it) { if (v[it[0]] === 'yes') yes.push(it[1]); else if (v[it[0]] === 'maybe') maybe.push(it[1]); });
-          txt = [yes.length ? '100% yes: ' + yes.join(', ') : '', maybe.length ? 'Possibly: ' + maybe.join(', ') : ''].filter(Boolean).join(' · ') || 'None planned'; }
+        else if (s.type === 'tri' && (v || (s.down && a[s.down.id]))) {
+          var line = function (items, m) { var yes = [], maybe = []; items.forEach(function (it) { if (m[it[0]] === 'yes') yes.push(it[1]); else if (m[it[0]] === 'maybe') maybe.push(it[1]); });
+            return [yes.length ? '100% yes: ' + yes.join(', ') : '', maybe.length ? 'Possibly: ' + maybe.join(', ') : ''].filter(Boolean).join(' · '); };
+          txt = line(s.items, v || {}) || 'None planned';
+          var down = s.down && a[s.down.id] ? line(s.down.items, a[s.down.id]) : '';
+          if (down) txt += ' · Lowering usage — ' + down; }
         else if (s.type === 'many' && v && v.length) txt = v.join(', ') + (a[s.id + '_other'] ? ' · Other: ' + a[s.id + '_other'] : '');
         else if (s.type === 'installed' && v && v.year) txt = (v.month ? v.month + ' ' : '') + v.year + (v.how === 'exact' ? ' (exact)' : v.how === 'guess' ? ' (best guess)' : '');
         else if (s.type === 'paid' && v && v.how) txt = v.how + (v.still ? ' · still paying: ' + v.still : '') + (v.monthly ? ' · $' + v.monthly + '/month' : '');

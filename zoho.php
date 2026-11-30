@@ -55,13 +55,15 @@ function blockSpam($reason, $input) {
     @file_put_contents(SPAM_LOG_FILE, $entry, FILE_APPEND);
     if ($reason !== 'honeypot') {
         saveLocalBackup($input, 'HELD');
+        // Admin → Lead problems, every time (the email below is limited to 25 an hour).
+        yeb_lead_problem('lead', 'held', $reason, $input, $input['source_form'] ?? '');
         // At most 25 of these emails an hour, so a bot flood can't bury the inbox
         $seenFile = __DIR__ . '/.held_alerts.json';
         $seen = array_filter((array)json_decode(@file_get_contents($seenFile) ?: '[]', true), fn($t) => $t > time() - 3600);
         if (count($seen) < 25) {
             $seen[] = time();
             @file_put_contents($seenFile, json_encode(array_values($seen)), LOCK_EX);
-            yeb_lead_alert('Website lead held as possible spam', $reason, $input);
+            yeb_lead_alert('Website lead held as possible spam', $reason, $input, false);
         }
     }
     echo json_encode(['success' => true]);
@@ -245,7 +247,9 @@ if (($input['action'] ?? '') === 'note' && !$__isInternal) { http_response_code(
 // Strip spam-filter fields before processing
 // Text opt-in from the website form (human.js adds the box): noted on the Lead, never assumed
 $textsOk = !empty($input['texts_ok']);
-unset($input['website'], $input['company_url'], $input['_ts'], $input['zoho_note'], $input['texts_ok']);
+// A retry from Admin → Lead problems (internal calls only): which entry it resolves.
+$retryOf = $__isInternal && preg_match('/^[0-9-]+[a-f0-9]{6}$/', (string)($input['retry_of'] ?? '')) ? (string)$input['retry_of'] : null;
+unset($input['website'], $input['company_url'], $input['_ts'], $input['zoho_note'], $input['texts_ok'], $input['retry_of']);
 
 $action = $input['action'] ?? 'lead';
 $sourceForm = $input['source_form'] ?? ($action === 'newsletter' ? 'NewsletterPopup' : 'QuoteWizard');
@@ -262,7 +266,8 @@ $traceId = 'WebLead:' . date('Ymd-His') . '-' . substr(md5(uniqid()), 0, 6);
 $accessToken = getAccessToken();
 if (!$accessToken) {
     logStructured($sourceForm, 'token_fail', $input);
-    yeb_lead_alert('Website lead NOT saved to Zoho', 'The site could not sign in to Zoho (reconnect it in Admin, Connections).', $input);
+    yeb_lead_alert('Website lead NOT saved to Zoho', 'The site could not sign in to Zoho (reconnect it in Admin, Connections).', $input, $retryOf ? false : ['kind' => 'lead', 'status' => 'token', 'source' => $sourceForm]);
+    if ($retryOf) yeb_lead_problem_update($retryOf, ['last_retry' => date('c'), 'last_error' => 'Could not sign in to Zoho']);
     echo json_encode(['success' => true, 'note' => 'Saved locally, Zoho sync pending', 'trace' => $traceId]);
     exit;
 }
@@ -327,6 +332,7 @@ if ($action === 'recruit') {
         $result = zohoRequest('PUT', ZOHO_API_BASE . "/Recruits/{$existingId}", $accessToken, ['data' => [$recruitData]]);
         if ($result['code'] === 200) {
             logStructured($sourceForm, 'success', $input, $existingId);
+            if ($retryOf) yeb_lead_problem_update($retryOf, ['state' => 'resolved', 'zoho_id' => $existingId, 'resolved_by' => 'retry']);
             echo json_encode(['success'=>true,'zoho_id'=>$existingId,'action'=>'updated','trace'=>$traceId]); exit;
         }
     }
@@ -334,10 +340,11 @@ if ($action === 'recruit') {
     if ($result['code'] === 200 || $result['code'] === 201) {
         $newId = $result['body']['data'][0]['details']['id'] ?? null;
         logStructured($sourceForm, 'success', $input, $newId);
+        if ($retryOf) yeb_lead_problem_update($retryOf, ['state' => 'resolved', 'zoho_id' => $newId, 'resolved_by' => 'retry']);
         echo json_encode(['success'=>true,'zoho_id'=>$newId,'action'=>'created','trace'=>$traceId]);
     } else {
         logStructured($sourceForm, 'fail', $input, null, $result['raw']);
-        yeb_lead_alert('Build With Us signup NOT saved to Zoho', 'Zoho answered: ' . substr((string)$result['raw'], 0, 300), $input);
+        yeb_lead_alert('Build With Us signup NOT saved to Zoho', 'Zoho answered: ' . substr((string)$result['raw'], 0, 300), $input, $retryOf ? false : ['kind' => 'lead', 'status' => 'zoho', 'source' => $sourceForm]);
         echo json_encode(['success'=>true,'note'=>'Saved locally, Zoho sync pending','trace'=>$traceId]);
     }
     exit;
@@ -381,6 +388,7 @@ $result = upsertLead($leadData, $accessToken, $email);
 if ($result['success']) {
     addLeadNote($result['id'], $zohoNote, $accessToken);
     logStructured($sourceForm, 'success', $input, $result['id']);
+    if ($retryOf) yeb_lead_problem_update($retryOf, ['state' => 'resolved', 'zoho_id' => $result['id'], 'resolved_by' => 'retry']);
     // A signed reference to this Lead, so the follow-up questions (prep.php) attach to it
     $prep = ($result['id'] && defined('AUDIT_ACCESS_SECRET')) ? $result['id'] . '.' . substr(hash_hmac('sha256', 'prep:' . $result['id'], AUDIT_ACCESS_SECRET), 0, 24) : null;
     if ($textsOk) addLeadNote($result['id'], ['title' => 'Texts OK (website opt-in)',
@@ -399,6 +407,7 @@ if ($result['success']) {
     }
 } else {
     logStructured($sourceForm, 'fail', $input, null, $result['error'] ?? 'Unknown');
-    yeb_lead_alert('Website lead NOT saved to Zoho', 'Zoho answered: ' . substr((string)($result['error'] ?? 'Unknown'), 0, 300), $input);
+    yeb_lead_alert('Website lead NOT saved to Zoho', 'Zoho answered: ' . substr((string)($result['error'] ?? 'Unknown'), 0, 300), $input, $retryOf ? false : ['kind' => 'lead', 'status' => 'zoho', 'source' => $sourceForm]);
+    if ($retryOf) yeb_lead_problem_update($retryOf, ['last_retry' => date('c'), 'last_error' => substr((string)($result['error'] ?? 'Unknown'), 0, 300)]);
     echo json_encode(['success'=>true,'note'=>'Saved locally, Zoho sync pending','trace'=>$traceId]);
 }

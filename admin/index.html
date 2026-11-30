@@ -440,7 +440,7 @@ async function fetchFile(name) { const r = await api('/load-content.php?target='
 async function loadAll() {
   for (const name of Object.keys(FILES)) { const data = await fetchFile(name); files[name] = { data, snap: JSON.stringify(data) }; }
   const fromHash = location.hash.slice(1);
-  if (PAGES.some((p) => p.id === fromHash) || ['qr', 'connections', 'history'].includes(fromHash)) current = fromHash;
+  if (PAGES.some((p) => p.id === fromHash) || ['qr', 'connections', 'history', 'leads'].includes(fromHash)) current = fromHash;
   renderNav(); render(); updateBar();
 }
 const dirtyFiles = () => Object.keys(files).filter((n) => JSON.stringify(files[n].data) !== files[n].snap);
@@ -496,7 +496,7 @@ const changed = () => updateBar();
 function renderNav() {
   const nav = $('#nav'); nav.innerHTML = '';
   let grp = null;
-  const items = [...PAGES, { id: 'qr', group: 'Settings', label: 'QR Codes' }, { id: 'connections', group: 'Settings', label: 'Connections' }, { id: 'history', group: 'Settings', label: 'History' }];
+  const items = [...PAGES, { id: 'qr', group: 'Settings', label: 'QR Codes' }, { id: 'connections', group: 'Settings', label: 'Connections' }, { id: 'history', group: 'Settings', label: 'History' }, { id: 'leads', group: 'Settings', label: 'Lead problems' }];
   for (const p of items) {
     if (p.group !== grp) { grp = p.group; nav.append(h('div', { class: 'grp' }, grp)); }
     nav.append(h('button', { type: 'button', class: p.id === current ? 'on' : '', onclick: () => { current = p.id; history.replaceState(null, '', '#' + p.id); renderNav(); render(); window.scrollTo(0, 0); } }, p.label));
@@ -507,6 +507,7 @@ function render() {
   if (current === 'qr') return renderQr(main);
   if (current === 'connections') return renderConnections(main);
   if (current === 'history') return renderHistory(main);
+  if (current === 'leads') return renderLeads(main);
   const page = PAGES.find((p) => p.id === current);
   const file = page.file || 'content';
   main.append(h('div', { class: 'page-head' }, h('h2', {}, page.label), h('a', { href: page.url, target: '_blank', rel: 'noopener' }, page.newsletters ? 'Open Zoho Campaigns ↗' : 'Open this page ↗')));
@@ -1125,6 +1126,65 @@ function renderNewsletters(main) {
   }
   draw();
   nlCall('status').then((j) => { if (j.ok) { nlZoho = j.zoho || {}; draw(); } }).catch(() => {});
+}
+
+/* ─── Lead problems (lead-log.php, Nov 2026) ───
+   Website leads held as possible spam, or that did not reach Zoho. Retry sends one
+   to Zoho again (no spam check); Done / Dismiss tidy the list. */
+async function renderLeads(main) {
+  main.append(h('div', { class: 'page-head' }, h('h2', {}, 'Lead problems')));
+  main.append(h('p', { class: 'intro' }, 'Every website lead that was held as possible spam, or that Zoho did not take. Each one was also emailed to you. Retry sends it to Zoho again — use it on a real person the spam check caught, or after reconnecting Zoho. Done means you added them yourself.'));
+  const box = h('div'); main.append(box); box.textContent = 'Loading…';
+  let show = 'open';
+  const draw = async () => {
+    let j;
+    try { j = await (await api('/lead-log.php')).json(); } catch (e) { if (e.message !== 'signed out') box.textContent = 'Could not load the list.'; return; }
+    const all = j.entries || [];
+    const counts = { open: 0, resolved: 0, dismissed: 0 };
+    all.forEach((e) => { counts[e.state || 'open'] = (counts[e.state || 'open'] || 0) + 1; });
+    box.innerHTML = '';
+    const tabs = h('div', { style: 'display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap' });
+    [['open', 'Open'], ['resolved', 'Done'], ['dismissed', 'Dismissed'], ['all', 'All']].forEach(([k, l]) => {
+      tabs.append(h('button', { type: 'button', class: 'ibtn', style: show === k ? 'background:#17222C;color:#fff' : '', onclick: () => { show = k; draw(); } },
+        l + (k === 'all' ? ' (' + all.length + ')' : ' (' + (counts[k] || 0) + ')')));
+    });
+    box.append(tabs);
+    const rows = all.filter((e) => show === 'all' || (e.state || 'open') === show);
+    if (!rows.length) { box.append(h('p', {}, show === 'open' ? 'Nothing waiting — every lead reached Zoho.' : 'Nothing here.')); return; }
+    const why = { held: 'Held as possible spam', token: 'Zoho sign-in failed', zoho: 'Zoho said no' };
+    for (const e of rows) {
+      const d = e.data || {};
+      const name = d.name || [d.first_name, d.last_name].filter(Boolean).join(' ') || d.email || '(no name)';
+      const when = new Date(e.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      const details = Object.entries(d).filter(([k, v]) => v !== '' && v != null && !['name', 'first_name', 'last_name'].includes(k))
+        .map(([k, v]) => k.replace(/_/g, ' ') + ': ' + (typeof v === 'object' ? JSON.stringify(v) : v)).join(' · ');
+      const act = async (action) => {
+        if (action === 'retry' && await ask('Send ' + name + ' to Zoho again?', 'It skips the spam check, so only do this for a real person.', [{ label: 'Cancel', value: false }, { label: 'Send to Zoho', value: true }]) !== true) return;
+        const r = await api('/lead-log.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': CSRF }, body: JSON.stringify({ action, id: e.id }) });
+        const k = await r.json();
+        if (action === 'retry') toast(k.ok ? 'In Zoho now.' : (k.error || 'Zoho did not take it.'), !k.ok);
+        else if (k.error) toast(k.error, true);
+        draw();
+      };
+      const state = e.state || 'open';
+      const btns = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px' });
+      if (state === 'open') {
+        if ((e.kind || 'lead') === 'lead' && j.retry) btns.append(h('button', { type: 'button', class: 'ibtn', onclick: () => act('retry') }, 'Retry to Zoho'));
+        btns.append(h('button', { type: 'button', class: 'ibtn', onclick: () => act('resolve') }, 'Done'));
+        btns.append(h('button', { type: 'button', class: 'ibtn', onclick: () => act('dismiss') }, 'Dismiss (spam)'));
+      } else btns.append(h('button', { type: 'button', class: 'ibtn', onclick: () => act('reopen') }, 'Reopen'));
+      box.append(h('section', { class: 'sec', style: state === 'open' ? '' : 'opacity:.6' },
+        h('div', { class: 'hd' }, h('h3', {}, name + ' · ' + when)),
+        h('div', { class: 'bd' },
+          h('div', { style: 'font-weight:600' }, (why[e.status] || e.status) + (e.kind === 'prep' ? ' · Warm Up answers' : '') + (e.source ? ' · ' + e.source : '')),
+          h('div', { style: 'font-size:13px;color:#5E7285;margin-top:2px' }, e.why || ''),
+          h('div', { style: 'font-size:13px;margin-top:6px;word-break:break-word' }, details),
+          e.zoho_id ? h('div', { style: 'font-size:12px;margin-top:4px;color:#2F7D53' }, 'In Zoho: ' + e.zoho_id) : null,
+          e.last_error ? h('div', { style: 'font-size:12px;margin-top:4px;color:#A8452A' }, 'Last retry: ' + e.last_error) : null,
+          btns)));
+    }
+  };
+  draw();
 }
 
 /* ─── History (backups.php) ─── */

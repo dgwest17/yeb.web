@@ -109,7 +109,7 @@ $d = json_decode($_POST['data'] ?? '', true);
 require_once __DIR__ . '/human-check.php';
 [$human, $humanWhy] = human_check();
 if (!$human) {
-  yeb_lead_alert('Website before-we-meet answers held as possible spam', $humanWhy, array_merge((array)($d['contact'] ?? []), ['path' => $d['path'] ?? '', 'answers' => $d['summary'] ?? []]));
+  yeb_lead_alert('Website before-we-meet answers held as possible spam', $humanWhy, array_merge((array)($d['contact'] ?? []), ['path' => $d['path'] ?? '', 'answers' => $d['summary'] ?? []]), ['kind' => 'prep', 'status' => 'held', 'source' => 'Warm Up']);
   out(['ok' => true]);
 }
 if (!is_array($d) || !in_array($d['path'] ?? '', ['solar', 'audit'], true)) out(['ok' => false, 'error' => 'Something went wrong — please try again.'], 400);
@@ -205,6 +205,6 @@ try {
   out(['ok' => true, 'calendly' => PREP_CALENDLY, 'lumaria' => $path === 'audit' ? PREP_LUMARIA : null, 'texted' => $texted, 'bill' => $billSaved]);
 } catch (Throwable $e) {
   // never lose the answers: email them even if Zoho is down
-  yeb_lead_alert('Audit / before-we-meet form NOT saved to Zoho', $e->getMessage(), $c + ['form' => $path, 'answers' => $summary]);
+  yeb_lead_alert('Audit / before-we-meet form NOT saved to Zoho', $e->getMessage(), $c + ['form' => $path, 'answers' => $summary], ['kind' => 'prep', 'status' => 'zoho', 'source' => 'Warm Up']);
   out(['ok' => true, 'calendly' => PREP_CALENDLY, 'lumaria' => $path === 'audit' ? PREP_LUMARIA : null, 'texted' => false, 'note' => 'emailed']);
 }

@@ -99,7 +99,8 @@ function fetchZohoClients($token) {
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
         
-        if ($httpCode !== 200) break;
+        // No COQL permission on the stored token (ZohoCRM.coql.READ, Nov 2026): use the search API instead.
+        if ($httpCode !== 200) return $page === 1 ? fetchZohoClientsBySearch($token) : $allRecords;
         
         $data = json_decode($response, true);
         $records = $data['data'] ?? [];
@@ -110,6 +111,35 @@ function fetchZohoClients($token) {
     }
     
     return $allRecords;
+}
+
+/**
+ * The same list through the Records Search API, which ZohoCRM.modules.ALL covers
+ * (the token the site has predates ZohoCRM.coql.READ — Nov 2026). City only is used.
+ */
+function fetchZohoClientsBySearch($token) {
+    $out = [];
+    $criteria = '((Lifecycle_Stage:equals:Client)or(Lifecycle_Stage:equals:Past Client))';
+    for ($page = 1; $page <= 10; $page++) {
+        $url = ZOHO_API_BASE . '/Contacts/search?criteria=' . rawurlencode($criteria) . '&page=' . $page . '&per_page=200';
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_HTTPHEADER     => ['Authorization: Zoho-oauthtoken ' . $token],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_TIMEOUT        => 30,
+        ]);
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($httpCode !== 200) break;
+        $data = json_decode($response, true);
+        foreach (($data['data'] ?? []) as $r) {
+            $out[] = ['Mailing_Street' => $r['Mailing_Street'] ?? '', 'Mailing_City' => $r['Mailing_City'] ?? '', 'Mailing_Zip' => $r['Mailing_Zip'] ?? ''];
+        }
+        if (empty($data['info']['more_records'])) break;
+    }
+    return $out;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -205,6 +235,12 @@ if ($token) {
 
 // Merge base + zoho pins
 $allPins = array_merge($basePins, $zohoPins);
+
+// Nothing to show: say so (the page falls back to its own list) and don't cache the empty answer.
+if (!count($allPins)) {
+    echo json_encode(['success' => false, 'pins' => [], 'count' => 0, 'reason' => $token ? 'no-records' : 'no-token']);
+    exit;
+}
 
 // Cache result
 $cacheData = [

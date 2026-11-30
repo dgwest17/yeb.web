@@ -38,7 +38,7 @@ return [
   'del-mar'        => ['name' => 'Del Mar', 'p' => 'cea', 'feel' => 'coastal', 'note' => 'Salt air: we check mounting and wiring for corrosion.'],
   'escondido'      => ['name' => 'Escondido', 'p' => 'cea', 'feel' => 'inland', 'note' => 'Hot inland summers: air conditioning shapes system and battery sizing.'],
   // ── SDG&E (no community power program yet) ──
-  'el-cajon'       => ['name' => 'El Cajon', 'p' => 'sdge', 'feel' => 'inland'],
+  'el-cajon'       => ['name' => 'El Cajon', 'p' => 'split', 'feel' => 'inland'],   // part SDCP, part SDG&E, by area
   'santee'         => ['name' => 'Santee', 'p' => 'sdge', 'feel' => 'inland'],
   'poway'          => ['name' => 'Poway', 'p' => 'sdge', 'feel' => 'inland'],
   'lemon-grove'    => ['name' => 'Lemon Grove', 'p' => 'sdge', 'feel' => 'older'],

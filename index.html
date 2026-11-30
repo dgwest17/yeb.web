@@ -686,7 +686,8 @@ const SERVICE_AREAS = {
   sdcp: { label: 'San Diego Community Power', color: '#22A8B3', note: 'SDG&E delivery, SDCP power — the SDCP battery rebate applies, for new and existing solar.' },
   cea: { label: 'Clean Energy Alliance', color: '#FB9B47', note: 'SDG&E delivery, CEA power — $0-down CEA Solar Plus (Tesla, no credit check, paid on the utility bill).' },
   sdge: { label: 'SDG&E', color: '#7C6CF2', note: 'SDG&E supplies the power. Solar, batteries and audits.' },
-  'sdge-oc': { label: 'SDG&E, South Orange County', color: '#C070D8', note: 'SDG&E — not Edison. Solar, batteries and audits.' }
+  'sdge-oc': { label: 'SDG&E, South Orange County', color: '#C070D8', note: 'SDG&E — not Edison. Solar, batteries and audits.' },
+  split: { label: 'SDCP or SDG&E, by area', color: '#5FA8D3', note: 'Part of the city is San Diego Community Power, part SDG&E alone — your bill says which, and so whether the SDCP battery rebate applies.' }
 };
 /** Every city page (solar-cities.php): [slug, name, lat, lng, supplier]. Keep the two in step. */
 const SERVICE_CITIES = [
@@ -701,7 +702,7 @@ const SERVICE_CITIES = [
   ['vista', 'Vista', 33.200, -117.243, 'cea'], ['san-marcos', 'San Marcos', 33.143, -117.166, 'cea'],
   ['solana-beach', 'Solana Beach', 32.991, -117.271, 'cea'], ['del-mar', 'Del Mar', 32.959, -117.265, 'cea'],
   ['escondido', 'Escondido', 33.119, -117.086, 'cea'],
-  ['el-cajon', 'El Cajon', 32.795, -116.963, 'sdge'], ['santee', 'Santee', 32.838, -116.974, 'sdge'],
+  ['el-cajon', 'El Cajon', 32.795, -116.963, 'split'], ['santee', 'Santee', 32.838, -116.974, 'sdge'],
   ['poway', 'Poway', 32.963, -117.036, 'sdge'], ['lemon-grove', 'Lemon Grove', 32.743, -117.032, 'sdge'],
   ['coronado', 'Coronado', 32.686, -117.183, 'sdge'],
   ['san-clemente', 'San Clemente', 33.427, -117.612, 'sdge-oc'], ['dana-point', 'Dana Point', 33.467, -117.698, 'sdge-oc'],

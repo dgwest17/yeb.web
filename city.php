@@ -22,6 +22,11 @@ const PROVIDERS = [
     'power' => 'SDG&E both supplies and delivers your power',
     'program' => ['SDG&E time-of-use rates', 'Without a community power program, SDG&E’s own rates apply. The 4–9 pm peak is where a battery or a better rate plan saves the most.', '/solar-billing-plan-explained/'],
     'lede' => 'SDG&E’s 4–9 pm peak decides most of what solar and a battery save you here.'],
+  // Split by area (David, Nov 2026): part SDCP, part plain SDG&E — El Cajon.
+  'split' => ['short' => 'SDCP or SDG&E', 'abbr' => 'SDCP / SDG&E',
+    'power' => 'depending on your street, either San Diego Community Power (SDCP) or SDG&E itself supplies your power, and SDG&E delivers it — the generation provider on your bill says which',
+    'program' => ['SDCP’s battery rebate, if you’re on SDCP', 'If your bill shows San Diego Community Power, you can be paid an upfront rebate and ongoing performance incentives to add a solar-charged battery. If it shows SDG&E alone, SDG&E’s 4–9 pm peak is where a battery saves the most.', '/sdcp-battery-rebate/'],
+    'lede' => 'Some of the city is on San Diego Community Power and some on SDG&E alone — your bill tells us which programs apply.'],
   'sdge-oc' => ['short' => 'SDG&E', 'abbr' => 'SDG&E',
     'power' => 'SDG&E supplies and delivers your power (not Edison, despite being in Orange County)',
     'program' => ['SDG&E, not Edison', 'These cities are on SDG&E’s rates and rules, including the 4–9 pm peak, so quotes built for Edison customers don’t apply.', '/solar-billing-plan-explained/'],

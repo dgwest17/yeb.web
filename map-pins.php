@@ -22,13 +22,16 @@ define('CACHE_TTL',          3600 * 6); // 6 hour cache
 // These are always shown even if Zoho is down
 define('BASE_PINS_FILE', __DIR__ . '/map-pins-base.json');
 
+/** Pins leave here rounded to about a kilometre (Nov 2026): the map shows neighbourhoods, never a home. */
+function yeb_round_pins($pins) { return array_map(fn($p) => [round((float)$p[0], 2), round((float)$p[1], 2)], (array)$pins); }
+
 // ═══════════════════════════════════════════════════════════
 // CHECK CACHE FIRST
 // ═══════════════════════════════════════════════════════════
 if (file_exists(CACHE_FILE)) {
     $cache = json_decode(file_get_contents(CACHE_FILE), true);
     if ($cache && isset($cache['timestamp']) && (time() - $cache['timestamp']) < CACHE_TTL) {
-        echo json_encode(['success' => true, 'pins' => $cache['pins'], 'count' => count($cache['pins']), 'cached' => true]);
+        echo json_encode(['success' => true, 'pins' => yeb_round_pins($cache['pins']), 'count' => count($cache['pins']), 'cached' => true]);
         exit;
     }
 }
@@ -253,7 +256,7 @@ file_put_contents(CACHE_FILE, json_encode($cacheData));
 
 echo json_encode([
     'success' => true,
-    'pins' => $allPins,
+    'pins' => yeb_round_pins($allPins),
     'count' => count($allPins),
     'new_from_zoho' => count($zohoPins),
 ]);

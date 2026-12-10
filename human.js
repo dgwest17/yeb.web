@@ -35,7 +35,7 @@
   document.addEventListener('focusin', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) start(); });
   // ─── TEXT OPT-IN (A2P 10DLC): an unticked box under each lead form's phone field ───
   // Shown only where a form has a phone field; the answer rides along as texts_ok on the post to
-  // zoho.php, which notes it on the Lead. Wording follows carrier rules (rates, frequency, STOP, HELP).
+  // zoho.php or prep.php, which note it on the Lead (prep.php then texts them a booking link). Wording follows carrier rules (rates, frequency, STOP, HELP).
   function addOptIns() {
     document.querySelectorAll('input[type=tel]').forEach(function (tel) {
       if (tel.hasAttribute('data-no-optin') || tel.closest('.yeb-optin-done')) return;
@@ -64,6 +64,9 @@
       var body = opts.body;
       if (/zoho\.php/.test(u) && typeof body === 'string' && optedIn()) {
         try { var j = JSON.parse(body); j.texts_ok = true; body = JSON.stringify(j); } catch (e) {}
+      }
+      if (/prep\.php/.test(u) && body instanceof FormData && optedIn()) {
+        try { var p = JSON.parse(body.get('data')); p.texts_ok = true; body.set('data', JSON.stringify(p)); } catch (e) {}
       }
       return orig.call(self, url, Object.assign({}, opts, { headers: h, body: body }));
     });

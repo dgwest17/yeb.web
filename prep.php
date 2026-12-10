@@ -11,9 +11,10 @@
  *
  * Finds the Lead (signed ref → that Lead; else by email, then phone; else creates one),
  * fills Avg_Monthly_Bill / Opportunity_Type, adds a readable note (with the raw answers
- * for the rep app to read once it shows Leads), attaches the bill, emails David, and —
- * once Twilio texting is on (after 10DLC) — texts the homeowner a booking
- * link and David a heads-up.
+ * for the rep app to read once it shows Leads), attaches the bill, emails David, and
+ * texts through Twilio (858) 786-2204: David a heads-up, and the homeowner a booking link —
+ * only if they said OK to texts (the box under a phone field, a "Texts OK" note on their
+ * Lead, or Texts OK on their Contact).
  */
 require_once __DIR__ . '/security-config.php';
 require_once __DIR__ . '/newsletter-lib.php';   // nl_zoho_token(): the site's Zoho connection
@@ -22,7 +23,8 @@ header('Content-Type: application/json');
 
 const PREP_CALENDLY = 'https://calendly.com/yourenergybest/energy';
 const PREP_LUMARIA  = 'https://www.lumaria.energy/';
-const PREP_DAVID    = '+13039419131';           // David's own phone (heads-up texts, once Twilio texting is on)
+const PREP_DAVID    = '+13039419131';           // David's own phone (heads-up texts)
+const PREP_TEXTS_FROM = 'MG88900ecae7eb03ef472f0a1ef429e9a1'; // Twilio Messaging Service on the approved 10DLC campaign, number (858) 786-2204
 const PREP_NOTIFY   = 'dwest@yourenergybest.com';
 
 function out($a, $code = 200) { http_response_code($code); echo json_encode($a); exit; }
@@ -40,9 +42,30 @@ function crm($method, $path, $body = null, $multipart = false) {
   return [$code, json_decode($raw ?: '', true) ?: []];
 }
 function e164($p) { $d = preg_replace('/\D/', '', (string)$p); if (strlen($d) === 10) return '+1' . $d; if (strlen($d) === 11 && $d[0] === '1') return '+' . $d; return null; }
-// Texts: Quo is gone (cancelled 2026-11-12). They come back through Twilio (858) 786-2204 once
-// its texting registration (10DLC) is approved; until then David gets the email only.
-function send_text($to, $msg) { return false; }
+// Texts go out through Twilio (858) 786-2204 (10DLC campaign approved 2026-11-25; Quo was cancelled 2026-11-12).
+// Needs two lines in config.php on Hostinger, the same keys as the lumaria apps' Vercel env:
+//   define('TWILIO_ACCOUNT_SID', 'AC…'); define('TWILIO_AUTH_TOKEN', '…');
+// Without them nothing is texted and David still gets the email. Twilio itself refuses numbers that replied STOP.
+function send_text($to, $msg) {
+  if (!$to || !defined('TWILIO_ACCOUNT_SID') || !defined('TWILIO_AUTH_TOKEN') || TWILIO_ACCOUNT_SID === '' || TWILIO_AUTH_TOKEN === '') return false;
+  $ch = curl_init('https://api.twilio.com/2010-04-01/Accounts/' . rawurlencode(TWILIO_ACCOUNT_SID) . '/Messages.json');
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 10,
+    CURLOPT_USERPWD => TWILIO_ACCOUNT_SID . ':' . TWILIO_AUTH_TOKEN,
+    CURLOPT_POSTFIELDS => http_build_query(['To' => $to, 'MessagingServiceSid' => PREP_TEXTS_FROM, 'Body' => $msg])]);
+  $raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  if ($code !== 201) { error_log("prep.php text not sent [$code]: " . substr((string)$raw, 0, 200)); return false; }
+  return true;
+}
+/** Did this person say OK to texts? A "Texts OK" note (zoho.php writes one for the website box) or, on a Contact, Texts OK (SMS_Opt_In). */
+function texts_ok_on_record($mod, $id) {
+  if ($mod === 'Contacts') {
+    [$code, $j] = crm('GET', "/Contacts/$id?fields=SMS_Opt_In");
+    if ($code === 200 && !empty($j['data'][0]['SMS_Opt_In'])) return true;
+  }
+  [$code, $j] = crm('GET', "/$mod/$id/Notes?fields=Note_Title&per_page=100");
+  foreach ((array)($j['data'] ?? []) as $n) if (stripos((string)($n['Note_Title'] ?? ''), 'Texts OK') === 0) return true;
+  return false;
+}
 
 /** The signed Lead reference zoho.php hands the browser after the quote/audit form: "<leadId>.<sig>". */
 function lead_ref_id($ref) {
@@ -188,19 +211,28 @@ try {
     }
   }
 
-  // ── tell David; text them once Twilio texting is on ──
+  // ── tell David; text them a booking link if they said OK to texts ──
   $who = trim(($c['first'] ?? '') . ' ' . ($c['last'] ?? '')) ?: 'A lead';
   @mail(PREP_NOTIFY, ($locals ? "Free solar audit (flyer): $who" : "Before-we-meet form: $who (" . ($path === 'audit' ? 'existing solar' : 'new solar') . ')'),
     implode("\n", $lines) . "\n\n" . ($billSaved ? "Bill attached in Zoho.\n" : '') . "Zoho: https://crm.zoho.com/crm/tab/$mod/$leadId",
     "From: Lumaria Energy <noreply@yourenergybest.com>\r\n");
   $texted = false;
   $to = e164($c['phone'] ?? '');
+  $textsOk = false;
   if ($to) {
-    $first = $c['first'] ?? '';
-    $texted = send_text($to, "Hi" . ($first ? " $first" : '') . ", it's David with Lumaria Energy — thanks, I've got your answers! "
-      . "Grab a time that works: " . PREP_CALENDLY . " — or just reply here with a good time. Reply STOP to opt out.");
+    if (!empty($d['texts_ok'])) {
+      // ticked the box on this form: note it on the record, the same way zoho.php does
+      $textsOk = true;
+      crm('POST', "/$mod/$leadId/Notes", ['data' => [['Note_Title' => 'Texts OK (website opt-in)',
+        'Note_Content' => 'Ticked "OK to text me about my request" on the before-we-meet form, ' . date('M j, Y g:i a T') . ', from ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown IP') . '. Shown: rates may apply, frequency varies, reply STOP to opt out, HELP for help.']]]);
+    } else $textsOk = texts_ok_on_record($mod, $leadId);
   }
-  send_text(PREP_DAVID, "Prep form in: $who (" . ($path === 'audit' ? 'audit' : 'new solar') . "). https://crm.zoho.com/crm/tab/$mod/$leadId");
+  if ($to && $textsOk) {
+    $first = $c['first'] ?? '';
+    $texted = send_text($to, "Hi" . ($first ? " $first" : '') . ", it's David West — thanks, I've got your answers! "
+      . "Grab a time that works: " . PREP_CALENDLY . " or just reply here with a good time. Reply STOP to opt out.");
+  }
+  send_text(PREP_DAVID, "Prep form in: $who (" . ($path === 'audit' ? 'audit' : 'new solar') . ")" . ($to ? ($texted ? ', texted them a booking link' : ($textsOk ? ', text to them failed' : ', no OK to text')) : '') . ". https://crm.zoho.com/crm/tab/$mod/$leadId");
 
   out(['ok' => true, 'calendly' => PREP_CALENDLY, 'lumaria' => $path === 'audit' ? PREP_LUMARIA : null, 'texted' => $texted, 'bill' => $billSaved]);
 } catch (Throwable $e) {

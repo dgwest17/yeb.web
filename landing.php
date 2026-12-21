@@ -24,7 +24,7 @@ $CITIES = require __DIR__ . '/cities.php';
 $PAGES = [
   'solar-quote' => [
     'title' => 'Solar Quote San Diego | Compare Solar & Battery Options',
-    'desc'  => 'Get an honest solar or battery quote in San Diego and Orange County, built for 2026: the homeowner tax credit ended, so we compare PPA, prepaid, loan, cash and CEA $0-down side by side.',
+    'desc'  => 'Honest solar and battery quotes in San Diego and Orange County for 2026: PPA, prepaid, loan, cash and CEA $0-down compared side by side.',
     'kicker' => 'Solar & battery quotes · San Diego & Orange County',
     'h1'    => 'A solar quote that\'s honest about 2026.',
     'lede'  => 'The homeowner tax credit ended December 31, 2025, and plenty of quotes haven\'t caught up. Ours start from what actually applies to your home.',
@@ -43,7 +43,7 @@ $PAGES = [
   ],
   'home-battery' => [
     'title' => 'Home Battery Installation San Diego | Tesla & Enphase Battery',
-    'desc'  => 'Home battery installation in San Diego and Orange County: Tesla Powerwall 3, Enphase IQ Battery 10C and FranklinWH. Under net billing, storing your own solar is the strategy — plus backup power and SDCP or CEA programs.',
+    'desc'  => 'Home battery installation in San Diego and Orange County: Tesla Powerwall 3, Enphase IQ Battery 10C and FranklinWH, plus backup power and SDCP or CEA programs.',
     'kicker' => 'Home batteries · Tesla · Enphase · FranklinWH',
     'h1'    => 'Under net billing, the battery is the strategy.',
     'lede'  => 'Solar sent to the grid at midday earns little now. A battery keeps that power for the evening, when it\'s worth the most — and keeps your lights on in an outage.',
@@ -62,7 +62,7 @@ $PAGES = [
   ],
   'solar-audit' => [
     'title' => 'Solar Audit San Diego | Solar System Performance Analysis',
-    'desc'  => 'An independent solar savings audit in San Diego and Orange County: production versus what you were promised, your bills and true-up, rate plan and agreement — from someone who didn\'t sell you the system.',
+    'desc'  => 'An independent solar savings audit in San Diego and Orange County: production vs. what you were promised, bills, true-up, rate plan and agreement.',
     'kicker' => 'Solar savings audits · already have solar?',
     'h1'    => 'I\'m not the company that sold you the system. That\'s the point.',
     'lede'  => 'A solar savings audit checks what your system actually makes and saves against what you were promised: production, bills, true-up, rate plan and agreement.',
@@ -81,7 +81,7 @@ $PAGES = [
   ],
   'solar-repair' => [
     'title' => 'Solar Not Working? Solar Repair & Troubleshooting Help San Diego',
-    'desc'  => 'Solar not producing, monitoring offline, an inverter error or a bill that suddenly went up? We find out why, tell you whether it\'s under warranty, and get you a clear path to fixing it — in San Diego and Orange County, even if your installer is gone.',
+    'desc'  => 'Solar not producing, an inverter error or a sudden high bill? We find out why, check your warranty and get it fixed in San Diego and Orange County.',
     'kicker' => 'Solar troubleshooting · already have solar?',
     'h1'    => 'Something\'s off with your solar. Let\'s find out what.',
     'lede'  => 'A bill that crept up, an app that stopped updating, a red light on the inverter. Most of the time it\'s fixable, and often it\'s still under warranty. The first step is knowing what\'s actually wrong.',
@@ -103,7 +103,7 @@ $PAGES = [
   // SDG&E figures checked 2026-11-22: re-check when the rate tables change.
   'high-bill-with-solar' => [
     'title' => 'Why Is My Electric Bill High With Solar? San Diego & SDG&E',
-    'desc'  => 'Have solar and still get a high SDG&E bill or true-up? The seven usual reasons, how to check each one from your bill and monitoring app, and when a battery, repair or rate change helps.',
+    'desc'  => 'Have solar and still a high SDG&E bill or true-up? The seven usual reasons, how to check each one, and when a battery, repair or rate change helps.',
     'kicker' => 'Already have solar? · San Diego & Orange County',
     'h1'    => 'Why is my electric bill so high if I have solar?',
     'lede'  => 'Usually it is one of seven things, and you can narrow it down with a bill and your monitoring app.',
@@ -291,7 +291,7 @@ $PAGES = [
   ],
   'solar-inspection' => [
     'title' => 'Solar Inspection San Diego | Independent Solar System Inspection',
-    'desc'  => 'An independent on-site solar inspection in San Diego and Orange County: roof penetrations, mounting, wiring, panels, inverters and batteries checked by someone with no workmanship to defend.',
+    'desc'  => 'An independent on-site solar inspection in San Diego and Orange County: roof penetrations, mounting, wiring, panels, inverters and batteries checked.',
     'kicker' => 'Independent solar inspections',
     'h1'    => 'An inspection from someone with no workmanship to defend.',
     'lede'  => 'If we didn\'t install it, we have no reason to tell you it\'s fine. We check the roof, mounting, wiring, panels, inverters and battery on site, and photograph what we find.',

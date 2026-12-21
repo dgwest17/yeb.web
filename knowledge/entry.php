@@ -33,7 +33,13 @@ $schema = [
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= kc_e($e['question']) ?> — Your Energy Best Knowledge Center</title>
+<?php
+  // Google shows ~60 characters: keep the brand only when it fits
+  $kcQ = $e['question'];
+  $kcLen = count(preg_split('//u', $kcQ, -1, PREG_SPLIT_NO_EMPTY));
+  $kcTitle = $kcLen <= 29 ? "$kcQ — Your Energy Best Knowledge Center" : ($kcLen <= 46 ? "$kcQ | Your Energy Best" : $kcQ);
+?>
+<title><?= kc_e($kcTitle) ?></title>
 <meta name="description" content="<?= kc_e($desc) ?>">
 <link rel="canonical" href="<?= kc_e($url) ?>">
 <meta property="og:type" content="article">

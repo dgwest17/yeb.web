@@ -88,7 +88,8 @@ $schema = [
 
 // ---- blog.html, with this post's head and article
 $page = file_get_contents(__DIR__ . '/blog.html');
-$t = bp_e($title . ' | Your Energy Best');
+// Google shows ~60 characters: keep the brand only when it fits
+$t = bp_e(count(preg_split('//u', $title, -1, PREG_SPLIT_NO_EMPTY)) <= 46 ? $title . ' | Your Energy Best' : $title);
 $swap = [
   '#<title>.*?</title>#s'                                    => '<title>' . $t . '</title>',
   '#<link rel="canonical" href="[^"]*">#'                    => '<link rel="canonical" href="' . bp_e($url) . '">',

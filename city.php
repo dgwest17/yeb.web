@@ -47,7 +47,7 @@ if ($slug === '') {
   foreach ($CITY_LIST as $s => $c) $related[] = [$c['name'], '/solar/' . $s . '/', PROVIDERS[$c['p']]['short']];
   $EXTRA_PAGE = [
     'title' => 'Solar & Batteries Across San Diego County | Cities We Serve',
-    'desc'  => 'Solar, batteries, free solar audits and repair help across San Diego County and South Orange County, city by city: which power provider you have and what programs apply.',
+    'desc'  => 'Solar, batteries, solar audits and repair across San Diego County and South Orange County, city by city: your power provider and the programs that apply.',
     'kicker' => 'Where we work',
     'h1'    => 'Solar help in every corner of San Diego County.',
     'lede'  => 'Your city decides your power provider, and your provider decides which programs and rates apply. Find yours.',
@@ -79,8 +79,8 @@ $neighbors = [];
 foreach ($CITY_LIST as $s => $o) if ($s !== $slug && $o['p'] === $c['p']) $neighbors[] = [$o['name'], '/solar/' . $s . '/', PROVIDERS[$o['p']]['short']];
 
 $EXTRA_PAGE = [
-  'title' => "Solar & Batteries in $name, CA | Free Solar Audit | Your Energy Best",
-  'desc'  => "Solar and home batteries in $name: " . lcfirst($pv['power']) . ". What that means for your rates and programs, plus free solar audits and repair help for $name homes.",
+  'title' => "Solar & Batteries in $name, CA | Your Energy Best",
+  'desc'  => "Solar and home batteries in $name, CA: your power provider (" . $pv['abbr'] . "), the programs and rates that apply, and solar audit and repair help.",
   'kicker' => "$name · " . $pv['short'],
   'h1'    => "Solar and batteries in $name",
   'lede'  => $pv['lede'],

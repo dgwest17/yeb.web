@@ -6,9 +6,9 @@
 // ═══════════════════════════════════════════════════════════
 
 header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Headers: Content-Type');
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
+// Only this site's own forms post here (and stripe-lib.php, server to server). No
+// Access-Control-Allow-Origin: other websites' scripts can't read the answer (Dec 2026 audit).
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
@@ -75,6 +75,20 @@ function blockSpam($reason, $input) {
 $__raw = file_get_contents('php://input');
 $__isInternal = defined('AUDIT_ACCESS_SECRET') && AUDIT_ACCESS_SECRET !== ''
     && hash_equals(hash_hmac('sha256', $__raw, AUDIT_ACCESS_SECRET), $_SERVER['HTTP_X_YEB_INTERNAL'] ?? '');
+
+// Per-visitor limit (Dec 2026 audit): without it, a script could pour fake leads into
+// Zoho, and Zoho's welcome workflow would email whatever addresses it typed in.
+// 15 an hour is far beyond a real person; past it they're asked to call.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$__isInternal) {
+    require_once __DIR__ . '/security-config.php';
+    $__rl = 'lead_' . get_client_ip();
+    if (is_rate_limited($__rl, 15, 3600)) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'error' => "That's a lot of requests — please call or text (858) 786-2204."]);
+        exit;
+    }
+    record_rate_limit($__rl);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$__isInternal) {
     $spamCheck = json_decode($__raw, true);

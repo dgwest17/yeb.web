@@ -246,9 +246,11 @@ if (!count($allPins)) {
 }
 
 // Cache result
+// Rounded BEFORE saving (Dec 2026 audit): the cache file used to keep exact install
+// locations (customers' homes) and was downloadable at /map-pins-cache.json.
 $cacheData = [
     'timestamp' => time(),
-    'pins' => $allPins,
+    'pins' => yeb_round_pins($allPins),
     'zoho_new' => count($zohoPins),
     'base' => count($basePins),
 ];

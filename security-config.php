@@ -334,20 +334,17 @@ function safe_filename($original_name) {
  * Get client IP (respects proxies)
  */
 function get_client_ip() {
-    $headers = ['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'];
-    foreach ($headers as $header) {
-        if (!empty($_SERVER[$header])) {
-            $ip = $_SERVER[$header];
-            // X-Forwarded-For can have multiple IPs — take the first
-            if (strpos($ip, ',') !== false) {
-                $ip = trim(explode(',', $ip)[0]);
-            }
-            if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                return $ip;
-            }
-        }
+    // Who is asking, for rate limits. NOT the first X-Forwarded-For entry or
+    // CF-Connecting-IP: a visitor can send those themselves (and the site isn't behind
+    // Cloudflare), which made every limit, the admin login's included, easy to dodge.
+    // Hostinger's CDN (hcdn) adds the real address as the LAST X-Forwarded-For entry.
+    $xff = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+    if ($xff !== '') {
+        $parts = array_map('trim', explode(',', $xff));
+        $ip = end($parts);
+        if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
     }
-    return '0.0.0.0';
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 }
 
 /**

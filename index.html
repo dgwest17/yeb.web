@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>San Diego Solar &amp; Home Batteries, $0 Down | Solar Audits &amp; Repair Help | Your Energy Best</title>
+  <title>San Diego Solar &amp; Batteries, $0 Down Options | Your Energy Best</title>
   <link rel="canonical" href="https://yourenergybest.com/">
 <link rel="alternate" hreflang="en" href="https://yourenergybest.com/">
 <link rel="alternate" hreflang="es" href="https://yourenergybest.com/es/">
@@ -145,10 +145,11 @@
   ]
 }
 </script>
-  <meta name="description" content="San Diego solar and home batteries with $0 down options, plus audits and troubleshooting for solar you already have: not producing, bill went up, or adding a battery." />
+  <meta name="description" content="San Diego solar and home batteries with $0 down options, plus audits and repair help for solar you have: not producing, high bills, or adding a battery." />
   <link rel="icon" type="image/png" href="img/logo.png" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="surf-theme.css" />
+  <link rel="stylesheet" href="/hero-lines.css?v=20261220" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <style>
     .nav { padding: 0.5rem 2rem; }
@@ -166,6 +167,8 @@
 <!-- ─── HERO ─── -->
 <section class="hero">
   <div class="hero__bg"></div>
+  <!-- One traced line: the swell rising into a house with panels, and the sun (hero-lines.js) -->
+  <div class="hero-lines" id="hero-lines" aria-hidden="true"></div>
   <!-- Animated rolling waves -->
   <div class="hero-waves">
     <div class="hero-waves__layer hero-waves__layer--1"></div>
@@ -175,33 +178,44 @@
   <div class="hero__content">
     <div class="hero__text anim-fadeUp">
       <!-- Same words as Admin → Homepage, so nothing swaps in after load (change both together) -->
-      <span class="eyebrow">Southern California’s Energy Experts</span>
-      <h1><span class="title-white" id="home-title-part1">Your Home for the</span> <em class="title-orange" id="home-title-part2">BEST Energy Upgrades</em></h1>
+      <span class="eyebrow">Solar · Batteries · Audits &amp; Repair</span>
+      <h1><span class="title-white" id="home-title-part1">Southern California’s</span> <em class="title-orange" id="home-title-part2">BEST Solar &amp; Battery Upgrades</em></h1>
       <p id="home-subtitle">Custom solar + battery solutions — with $0 down options available for eligible homes.</p>
     </div>
     <div class="hero__visual anim-fadeUp anim-delay-2">
       <!-- The four ways in, visible without a click: learn, quote, existing solar, talk -->
       <div class="hero__card-grid open" id="customer-options">
         <a href="/knowledge/" class="hero__card" data-option="Learn">
-          <div class="hero__card__icon hero__card__icon--teal">📘</div>
+          <div class="hero__card__icon hero__card__icon--teal" data-art="learn" aria-hidden="true"></div>
           <h4>Learning About Solar?</h4>
           <p>Plain answers on cost, batteries, and the 2026 tax credit change. No sales pitch.</p>
+          <span class="hero__card__go">Read the answers →</span>
         </a>
         <a href="/quote/?option=new" class="hero__card" data-option="New to Solar">
-          <div class="hero__card__icon hero__card__icon--green">📋</div>
+          <div class="hero__card__icon hero__card__icon--green" data-art="quote" aria-hidden="true"></div>
           <h4>Want a Quote?</h4>
           <p>Solar, battery, or both. Four quick questions, then a real person follows up.</p>
+          <span class="hero__card__go">Get my quote →</span>
         </a>
-        <a href="https://www.lumaria.energy/" class="hero__card" data-option="Already Have Solar">
-          <div class="hero__card__icon hero__card__icon--orange">🔋</div>
+        <!-- Two ways in for owners (David, Dec 2026): the audit with us, or the free app on their own -->
+        <div class="hero__card hero__card--split" data-option="Already Have Solar">
+          <div class="hero__card__icon hero__card__icon--orange" data-art="own" aria-hidden="true"></div>
           <h4>Already Have Solar?</h4>
-          <p>See what your system is really doing in the free lumaria app — savings, rates, and what's ahead.</p>
-        </a>
-        <a href="tel:8587862204" class="hero__card" data-option="Talk">
-          <div class="hero__card__icon hero__card__icon--teal">📞</div>
-          <h4>Rather Just Talk?</h4>
-          <p>Call or text Dave at (858) 786-2204.</p>
-        </a>
+          <p>Have us audit what your system is really doing, or check it yourself in the free lumaria app.</p>
+          <div class="hero__card__pair">
+            <a href="/audit/" class="hero__card__btn">Book a free audit</a>
+            <a href="https://www.lumaria.energy/" class="hero__card__btn hero__card__btn--alt">Try the free app</a>
+          </div>
+        </div>
+        <div class="hero__card hero__card--split" data-option="Talk">
+          <div class="hero__card__icon hero__card__icon--teal" data-art="talk" aria-hidden="true"></div>
+          <h4>Call or Text Us</h4>
+          <p>(858) 786-2204. Talk it through with a real person about your home.</p>
+          <div class="hero__card__pair">
+            <a href="tel:+18587862204" class="hero__card__btn">Call</a>
+            <a href="sms:+18587862204" class="hero__card__btn hero__card__btn--alt">Text</a>
+          </div>
+        </div>
       </div>
       <!-- Hero savings CTA (Rec #1) -->
       <div class="hero__savings-cta">
@@ -473,7 +487,7 @@
       <p><strong>Still have questions?</strong> That's what we're here for.</p>
       <p>Get personalized answers from a San Diego solar expert — no sales pitch, just straight talk.</p>
       <a href="/knowledge/" class="btn btn--primary" style="margin-top: var(--space-md);">Browse the Knowledge Center →</a>
-      <a href="https://calendly.com/yourenergybest" target="_blank" rel="noopener" class="btn btn--outline" style="margin-top: var(--space-md);">Talk to an Expert</a>
+      <a href="https://calendly.com/yourenergybest/energy" target="_blank" rel="noopener" class="btn btn--outline" style="margin-top: var(--space-md);">Talk to an Expert</a>
       <p class="microcopy">Or call us directly: <a href="tel:8587862204" style="color:var(--teal); font-weight:600;">(858) 786-2204</a></p>
     </div>
   </div>
@@ -597,7 +611,9 @@
 </div>
 
 <!-- ─── SCRIPTS ─── -->
-<script src="cms.js?v=20261220"></script>
+<script src="cms.js?v=20261220b"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+<script src="/hero-lines.js?v=20261220" defer></script>
 <script>
 // UTM capture lives in /nav.js (every page); forms read sessionStorage
 

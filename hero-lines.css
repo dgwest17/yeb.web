@@ -1,0 +1,49 @@
+/* hero-lines.css — the homepage's four doors and line drawings (hero-lines.js), Dec 2026 */
+
+/* The traced line behind the hero: swell, house, sun. Sits under the text. */
+.hero-lines { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .45; }
+.hero-lines .line-art__svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.hero-lines .line-art__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-waves { opacity: .55; }
+
+/* The four doors: they should read as the main way in */
+.hero__card-grid.open { gap: 1rem; }
+.hero__card {
+  position: relative;
+  display: flex; flex-direction: column;
+  padding: 1.25rem 1.25rem 1.1rem;
+  background: linear-gradient(160deg, rgba(24,52,72,.82), rgba(16,38,56,.66));
+  border: 1px solid rgba(92,197,206,.35);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+}
+.hero__card:hover, .hero__card:focus-within {
+  transform: translateY(-3px);
+  border-color: rgba(251,155,71,.6);
+  box-shadow: 0 16px 38px rgba(0,0,0,.32), 0 0 0 1px rgba(251,155,71,.25);
+  background: linear-gradient(160deg, rgba(30,62,84,.9), rgba(20,46,66,.75));
+}
+.hero__card__icon {
+  width: 68px; height: 68px; border-radius: 14px; margin-bottom: .7rem;
+  background: rgba(2,22,39,.45) !important; border: 1px solid rgba(255,255,255,.08);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.hero__card__icon .line-art__svg, .hero__card__icon .line-art__gl { width: 100%; height: 100%; display: block; }
+.hero__card h4 { font-size: 1.08rem; margin-bottom: .35rem; }
+.hero__card p { color: rgba(255,255,255,.72); font-size: .86rem; line-height: 1.45; }
+.hero__card__go { margin-top: auto; padding-top: .7rem; color: #FDB87A; font-weight: 600; font-size: .86rem; }
+.hero__card__pair { margin-top: auto; padding-top: .75rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+.hero__card__btn {
+  flex: 1 1 auto; text-align: center; text-decoration: none; white-space: nowrap;
+  padding: .5rem .8rem; border-radius: 999px; font-weight: 600; font-size: .85rem;
+  background: #FB9B47; color: #1E293B; border: 1px solid #FB9B47; transition: filter .15s, background .15s;
+}
+.hero__card__btn:hover { filter: brightness(1.08); }
+.hero__card__btn--alt { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+.hero__card__btn--alt:hover { background: rgba(255,255,255,.1); }
+
+@keyframes line-art-trace { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero__card, .hero__card:hover { transition: none; transform: none; }
+}

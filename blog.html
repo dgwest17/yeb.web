@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://yourenergybest.com/img/gallery-1770755863-698b9717bd812.jpeg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="description" content="Southern California solar news: rates, rebates, batteries and policy, from Your Energy Best." />
-  <link rel="icon" type="image/png" href="img/logo.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="/img/logo.png" />
+  <link rel="stylesheet" href="/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
@@ -30,7 +30,7 @@
     @keyframes sb-sun { to { box-shadow: 0 0 120px 46px rgba(255,166,77,.5); } }
     .sb-hero .container { position: relative; z-index: 2; }
     .sb-kicker { font: 700 12px/1 Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #5eead4; }
-    .sb-hero h1 { font: 800 clamp(2.4rem, 6vw, 3.8rem)/1.05 Outfit, Inter, sans-serif; color: #fff; margin: .6rem 0 .8rem; }
+    .sb-hero h1, .sb-hero .sb-h1 { font: 800 clamp(2.4rem, 6vw, 3.8rem)/1.05 Outfit, Inter, sans-serif; color: #fff; margin: .6rem 0 .8rem; }
     .sb-hero p { max-width: 560px; color: rgba(206,232,236,.82); font-size: 1.08rem; }
     .sb-swell { position: absolute; left: 0; right: 0; bottom: -1px; height: 110px; overflow: hidden; pointer-events: none; z-index: 1; }
     .sb-swell svg { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; animation: sb-roll linear infinite; }
@@ -125,7 +125,7 @@
   <div class="container">
     <div class="footer__grid">
       <div>
-        <img src="img/logo.png" alt="Your Energy Best" class="footer__logo" />
+        <img src="/img/logo.png" alt="Your Energy Best" class="footer__logo" />
         <p>San Diego solar and batteries, installed by vetted CSLB-licensed contractors.</p>
         <div class="footer__social">
           <a href="https://instagram.com/lumaria.energy" target="_blank" rel="noopener" aria-label="Instagram">
@@ -133,9 +133,9 @@
           </a>
         </div>
       </div>
-      <div class="footer__col"><h5>Quick Links</h5><a href="index.html">Home</a><a href="/quote/">Get a Quote</a><a href="build">Build With Us</a><a href="blog.html">Blog</a></div>
+      <div class="footer__col"><h5>Quick Links</h5><a href="/">Home</a><a href="/quote/">Get a Quote</a><a href="/build/">Build With Us</a><a href="/blog.html">Blog</a></div>
       <div class="footer__col"><h5>Resources</h5><a href="https://sdcommunitypower.org/solar-battery-savings/" target="_blank" rel="noopener">Battery Rebates (SDCP)</a></div>
-      <div class="footer__col"><h5>Get Started</h5><a href="/quote/">Free Solar Quote</a><a href="build">Join Our Sales Team</a></div>
+      <div class="footer__col"><h5>Get Started</h5><a href="/quote/">Free Solar Quote</a><a href="/build/">Join Our Sales Team</a></div>
     </div>
     <div class="footer__bottom">
       <span>&copy; 2026 Your Energy Best, a <a href="https://www.lumaria.energy/" style="color:inherit;text-decoration:underline">Lumaria Energy</a> provider. All rights reserved.</span>
@@ -146,7 +146,7 @@
 
 <script>
 </script>
-<script src="cms.js?v=20261220"></script>
+<script src="/cms.js?v=20261220b"></script>
 <script>
 // Same rule as blog-feed.php's post_id(): the saved id, else date + title.
 // Lets Lumaria Beacons (and anyone sharing a post) link to blog.html?p=<id>.
@@ -173,7 +173,9 @@ function showFromUrl() {
   if (q.get('preview')) {
     try { const p = JSON.parse(localStorage.getItem('yeb_blog_preview') || 'null'); if (p) { document.title = 'Preview · ' + (p.title || 'post'); return CMS.renderBlogArticle('cms-blog', 0, p); } } catch (e) {}
   }
-  const want = q.get('p');
+  // /blog/<id>/ (blog-post.php): the article is already in the page; leave it be
+  if (window.BLOG_POST && document.querySelector('#cms-blog [data-ssr]')) return;
+  const want = window.BLOG_POST || q.get('p');
   const linked = want ? posts.findIndex(p => postId(p) === want) : -1;
   if (linked >= 0) { CMS.renderBlogArticle('cms-blog', linked); }
   else if (posts.length === 1) { CMS.renderBlogArticle('cms-blog', 0); }

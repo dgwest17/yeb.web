@@ -34,7 +34,7 @@ foreach ($content['blog_posts'] ?? [] as $p) {
   $posts[] = [
     'title' => $title, 'kind' => $p['kind'] ?? 'post', 'date' => $p['date'] ?? '', 'tag' => kc_text($p['tag'] ?? ''),
     'text'  => kc_text($p['body'] ?? ''),
-    'url'   => KC_BASE . '/blog.html?p=' . rawurlencode(preg_replace('/[^a-z0-9-]/i', '', $p['id'] ?? '')),
+    'url'   => KC_BASE . '/blog/' . rawurlencode(preg_replace('/[^a-z0-9-]/i', '', $p['id'] ?? '')) . '/',
   ];
 }
 usort($posts, fn($a, $b) => strcmp($b['date'], $a['date']));

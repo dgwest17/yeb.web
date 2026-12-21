@@ -339,16 +339,14 @@ window.CMS.renderBlogIndex = function(containerId) {
   }
   el.innerHTML = RESULTS_CARD + '<div class="sb-grid">' + posts.map((p, i) => {
     const text = postText(p.body);
-    return '<a href="?p=' + encodeURIComponent(postId(p)) + '" class="sb-card' + (i === 0 ? ' sb-card--lead' : '') + '" data-i="' + i + '">'
+    return '<a href="/blog/' + encodeURIComponent(postId(p)) + '/" class="sb-card' + (i === 0 ? ' sb-card--lead' : '') + '" data-i="' + i + '">'
       + (p.image ? '<div class="sb-cover">' + postImage(p, i === 0 ? '16/7' : '16/9', false) + '</div>' : '<div class="sb-cover sb-cover--blank"></div>')
       + '<div class="sb-card__in">' + blogMeta(p)
       + '<h2>' + strip(p.title) + '</h2>'
       + '<p>' + esc(text.slice(0, i === 0 ? 260 : 160)) + (text.length > (i === 0 ? 260 : 160) ? '…' : '') + '</p>'
       + '<span class="sb-more">Paddle in →</span></div></a>';
   }).join('') + '</div>';
-  el.querySelectorAll('.sb-card').forEach((a) => a.addEventListener('click', (e) => {
-    e.preventDefault(); history.pushState(null, '', a.getAttribute('href')); CMS.renderBlogArticle(containerId, +a.dataset.i);
-  }));
+  // Each post has its own page now (/blog/<id>/, blog-post.php), so cards are plain links.
 };
 window.CMS.renderBlogArticle = function(containerId, index, given) {
   const posts = [...(window.CMS.data.blog_posts || [])].filter((p) => !p.draft).sort((a,b) => new Date(b.date) - new Date(a.date));
@@ -356,7 +354,7 @@ window.CMS.renderBlogArticle = function(containerId, index, given) {
   document.getElementById(containerId).innerHTML = '<div class="sb-article">'
     + '<article>'
     + (given ? '<div class="sb-preview">Preview: only you can see this. Nothing is published until you press Publish in Admin.</div>'
-             : '<a href="blog.html" class="sb-back" onclick="event.preventDefault(); history.pushState(null, \'\', \'blog.html\'); CMS.renderBlogIndex(\'' + containerId + '\')">← Back to the lineup</a>')
+             : '<a href="/blog.html" class="sb-back">← Back to the lineup</a>')
     + postImage(p, '16/7', true)
     + blogMeta(p)
     + '<h1>' + strip(p.title) + '</h1>'

@@ -28,6 +28,13 @@ RewriteRule ^knowledge/([a-z0-9-]+)/?$ knowledge/entry.php?slug=$1 [L,QSA]
 RewriteRule ^solar/?$ city.php [L]
 RewriteRule ^solar/([a-z-]+)/?$ city.php?c=$1 [L,QSA]
 
+# Blog: each post lives at /blog/<id>/ (blog-post.php). The old blog.html?p=<id> links
+# (Lumaria Beacons, shares, the sitemap before Dec 2026) move there for good.
+# Previews (?preview=…) don't match and stay on blog.html.
+RewriteCond %{QUERY_STRING} (?:^|&)p=([A-Za-z0-9-]+)(?:&|$)
+RewriteRule ^blog\.html$ /blog/%1/? [R=301,L]
+RewriteRule ^blog/([A-Za-z0-9-]+)/?$ blog-post.php?id=$1 [L,QSA]
+
 # QR codes: /go/<code> is go.php (Admin → QR Codes); counts the scan and redirects
 RewriteRule ^go/([a-z0-9-]+)/?$ go.php?c=$1 [L]
 
@@ -49,7 +56,7 @@ Options -Indexes
 </FilesMatch>
 
 # Lead backups (customer names/emails/phones), rep accounts, portal settings, a stray token copy
-<FilesMatch "(\.csv|^train-users\.json|^train-content\.json|^map-pins-base\.json|^instagram_token\.txt|^knowledge\.json|^newsletters(-zoho)?\.json)$">
+<FilesMatch "(\.csv|^train-users\.json|^train-content\.json|^map-pins-base\.json|^map-pins-cache\.json|^ig_cache\.json|^instagram_token\.txt|^knowledge\.json|^newsletters(-zoho)?\.json)$">
     Require all denied
 </FilesMatch>
 
@@ -133,6 +140,10 @@ Options -Indexes
     # Referrer policy
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     
+    # Browsers only ever use HTTPS here, for a year (Dec 2026 audit). No includeSubDomains:
+    # subdomains are left to choose for themselves.
+    Header always set Strict-Transport-Security "max-age=31536000"
+
     # Remove X-Powered-By header (security through obscurity)
     Header unset X-Powered-By
 </IfModule>

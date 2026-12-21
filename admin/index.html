@@ -741,7 +741,7 @@ function renderBlog(main) {
       h('h3', {}, (isOpen ? '▾ ' : '▸ ') + (toPlain(p.title) || '(untitled post)')),
       h('span', { class: 'where' }, (p.date || '') + (p.beacon === false ? '' : ' · also in lumaria')),
       h('span', { class: 'pill ' + (published ? 'ok' : 'warn') }, published ? 'Live' : 'Draft'),
-      published ? h('a', { class: 'view', href: '/blog.html?p=' + encodeURIComponent(p.id), target: '_blank', rel: 'noopener' }, 'See it ↗') : null);
+      published ? h('a', { class: 'view', href: '/blog/' + encodeURIComponent(p.id) + '/', target: '_blank', rel: 'noopener' }, 'See it ↗') : null);
     const bd = h('div', { class: 'bd' + (isOpen ? '' : ' hidden') });
     if (isOpen) {
       if (!p.id) { p.id = 'b' + Date.now().toString(36); }

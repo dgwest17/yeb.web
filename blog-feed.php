@@ -47,7 +47,7 @@ foreach ($content['blog_posts'] ?? [] as $p) {
     'tag'     => plain($p['tag'] ?? ''),
     'summary' => mb_strimwidth(explode("\n\n", $body)[0] ?? '', 0, 220, '…', 'UTF-8'),
     'body'    => $body,
-    'url'     => 'https://yourenergybest.com/blog.html?p=' . rawurlencode($id),
+    'url'     => 'https://yourenergybest.com/blog/' . rawurlencode($id) . '/',
   ];
 }
 usort($posts, fn($a, $b) => strcmp($b['date'], $a['date']));

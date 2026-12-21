@@ -363,7 +363,7 @@ window.CMS.renderBlogArticle = function(containerId, index, given) {
     + '<div class="sb-body">' + postBody(p.body) + '</div>'
     // Two ways in, for readers with solar and without
     + '<div class="sb-cta"><b>Want to know what this means for your house?</b><p>Straight answers either way, whether you already have solar or you&rsquo;re thinking about it.</p>'
-    + '<div class="sb-ctas"><a href="/audit/" class="sb-btn">Book Audit of My System →<small>Already have solar · free through Dec 31</small></a>'
+    + '<div class="sb-ctas"><a href="/audit/" class="sb-btn">Book Audit of My System →<small>Already have solar · free through Jan 7</small></a>'
     + '<a href="/quote/" class="sb-btn sb-btn--alt">Get a Custom Quote for a New System →<small>No solar yet · no obligation</small></a></div></div>'
     + '</article>'
     + '<aside class="sb-side">'

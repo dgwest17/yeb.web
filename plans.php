@@ -12,13 +12,13 @@
 $PLANS = [
   // Audit tiers
   // The Self-Audit is free in the lumaria app — there's nothing to buy.
-  // FREE FOR A LIMITED TIME (David, 2026-11-23): 'free_until' (last day, Pacific) shows ~~$219~~ Free
+  // FREE FOR A LIMITED TIME (David, 2026-11-23; extended to Jan 7 on 2026-12-20): 'free_until' (last day, Pacific) shows ~~$219~~ Free
   // everywhere, sends /audit/ straight to the calendar and never charges. Delete the key to end it.
-  'full'          => ['name' => 'Full Professional Audit & Evaluation', 'amount' => 21900, 'mode' => 'payment', 'free_until' => '2026-12-31'],   // same audit as savings-audit
+  'full'          => ['name' => 'Full Professional Audit & Evaluation', 'amount' => 21900, 'mode' => 'payment', 'free_until' => '2027-01-07'],   // same audit as savings-audit
   'audit-premium' => ['name' => 'Premium Audit & Inspection',           'amount' => 47900, 'mode' => 'payment',      'return' => '/services/audit/'],
   'audit-annual'  => ['name' => 'Annual Audit & Recommendations Plan',  'amount' => 10900, 'mode' => 'subscription', 'return' => '/services/audit/'],
   // /audit/ booking page (waived on /audit-local/ for flyer recipients)
-  'savings-audit' => ['name' => 'Solar Savings Audit',                  'amount' => 21900, 'mode' => 'payment',      'return' => '/audit/', 'free_until' => '2026-12-31'],
+  'savings-audit' => ['name' => 'Solar Savings Audit',                  'amount' => 21900, 'mode' => 'payment',      'return' => '/audit/', 'free_until' => '2027-01-07'],
   // Annual service plans — not launched yet: greyed out on /services/ and refused at checkout.
   // To launch: set 'launched' => true here and rename data-plan-soon back to data-plan on /services/.
   'basic'         => ['name' => 'Service Plan — Essential',             'amount' => 14900, 'mode' => 'subscription', 'launched' => false],

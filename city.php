@@ -88,7 +88,7 @@ $EXTRA_PAGE = [
   'points' => [
     [$pv['program'][0], $pv['program'][1]],
     [$feelTitle, $local],
-    ['Already have solar?', 'Our solar audit is free through December 31: production, bills, rate plan and whether a battery pays, for your home.'],
+    ['Already have solar?', 'Our solar audit is free through January 7: production, bills, rate plan and whether a battery pays, for your home.'],
   ],
   'sections' => [
     ["What applies in $name", [

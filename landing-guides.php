@@ -97,7 +97,7 @@ $GUIDES = [
     'points' => [
       ['Same audit, different answers', 'Battery only, add-on panels, a lease, or moving off NEM early: the numbers decide.'],
       ['NEM protected when it should be', 'Non-export designs add panels without touching an existing NEM 1.0 or 2.0 agreement.'],
-      ['Free through Dec 31', 'The audit that produced every result on this page is free until the end of the year.'],
+      ['Free through Jan 7', 'The audit that produced every result on this page is free through January 7.'],
     ],
     'sections' => [
       ['A.G. · Encinitas, CA · battery only', [
@@ -132,7 +132,7 @@ $GUIDES = [
       ]],
     ],
     'related_title' => 'Read more', 'related' => [
-      ['Book your free audit', '/audit/', 'The same audit behind every result here. Free through December 31.'],
+      ['Book your free audit', '/audit/', 'The same audit behind every result here. Free through January 7.'],
       ['Is my NEM expiring?', '/nem-2-expiring/', 'When your 20 years end and what happens next.'],
       ['Add a battery to existing solar', '/add-battery-to-existing-solar/', 'Keeping NEM, sizing and programs.'],
       ['SDCP battery rebate', '/sdcp-battery-rebate/', 'Who qualifies and how it works.'],
